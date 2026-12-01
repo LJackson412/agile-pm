@@ -24,12 +24,13 @@ unter `skills/agile-pm/reference/`.
 
 ## Installation
 
-Dieses Repo wird **einmal global geklont** und dann pro Ziel-Harness per
-Junction/Symlink eingebunden — genauso wie bei `superpowers`. Es gibt
-keine Projekt-lokale Kopie des Skills; nur die Backlog-Dateien
-(`docs/backlog/`) leben im jeweiligen Projekt-Repo.
+Dieses Repo wird **einmal global geklont** (oder liegt, wie bei dieser
+Installation, direkt an seinem Arbeitsort, z. B. `C:\dev\agile-pm`) und
+dann pro Ziel-Harness eingebunden. Es gibt keine Projekt-lokale Kopie
+des Skills; nur die Backlog-Dateien (`docs/backlog/`) leben im
+jeweiligen Projekt-Repo.
 
-### 1. Einmal klonen
+### 1. Einmal klonen (falls noch nicht vorhanden)
 
 ```powershell
 git clone https://github.com/LJackson412/agile-pm.git $env:USERPROFILE\.agents\plugin\agile-pm
@@ -39,14 +40,20 @@ git clone https://github.com/LJackson412/agile-pm.git $env:USERPROFILE\.agents\p
 git clone https://github.com/LJackson412/agile-pm.git ~/.agents/plugin/agile-pm
 ```
 
-### 2. Pro Harness verlinken
+Ersetze den Zielpfad unten entsprechend, falls du woanders geklont hast.
 
-**Kiro** (Junction auf `skills/agile-pm`):
+### 2. Pro Harness verlinken/registrieren
+
+**Kiro** (Junction auf `skills/agile-pm`, verifiziert auf diesem Rechner):
 
 ```powershell
 New-Item -ItemType Junction `
   -Path "$env:USERPROFILE\.kiro\skills\agile-pm" `
-  -Target "$env:USERPROFILE\.agents\plugin\agile-pm\skills\agile-pm"
+  -Target "<repo>\skills\agile-pm"
+```
+
+```bash
+ln -s <repo>/skills/agile-pm ~/.kiro/skills/agile-pm
 ```
 
 **Claude Code** (nutzt denselben Cross-Runtime-Alias wie andere Skills):
@@ -54,31 +61,42 @@ New-Item -ItemType Junction `
 ```powershell
 New-Item -ItemType Junction `
   -Path "$env:USERPROFILE\.agents\skills\agile-pm" `
-  -Target "$env:USERPROFILE\.agents\plugin\agile-pm\skills\agile-pm"
+  -Target "<repo>\skills\agile-pm"
 ```
-
-Unix (beide Fälle, Pfade entsprechend anpassen):
 
 ```bash
-ln -s ~/.agents/plugin/agile-pm/skills/agile-pm ~/.kiro/skills/agile-pm
-ln -s ~/.agents/plugin/agile-pm/skills/agile-pm ~/.agents/skills/agile-pm
+ln -s <repo>/skills/agile-pm ~/.agents/skills/agile-pm
 ```
+
+**OpenCode** (verifiziert auf diesem Rechner, lokale V2-Directory-Form):
+Dieses Repo hat ein `index.js` + `package.json` +
+`.opencode/plugins/agile-pm.js`, nach dem Muster von `superpowers`
+gebaut, aber ohne dessen Bootstrap-/Tool-Mapping-Logik (die braucht nur
+superpowers' Onboarding, nicht ein einzelner Skill). In
+`opencode.jsonc` (global z. B. `~/.config/opencode/opencode.jsonc`) den
+Repo-Pfad in `plugins` eintragen, neben eventuell bereits vorhandenen
+Plugins:
+
+```jsonc
+{
+  "plugins": [
+    "C:/Users/<du>/.agents/plugin/superpowers",
+    "<repo-pfad, z. B. C:/dev/agile-pm>"
+  ]
+}
+```
+
+OpenCode danach neu starten; Prüfen mit "use skill tool to list skills".
+Bei V1 greift stattdessen der `config`-Hook im selben Plugin — kein
+zusätzlicher Schritt nötig.
 
 **Codex:** Dieses Repo liegt bei `.codex-plugin/plugin.json` ein
 minimales Plugin-Manifest (`"skills": "./skills/"`) nach dem Muster, das
-`superpowers` für Codex verwendet. Binde den geklonten Repo-Pfad gemäß
-der Codex-Dokumentation zu lokalen Plugin-Verzeichnissen ein. Dieses
+`superpowers` für Codex verwendet. Binde den Repo-Pfad gemäß der
+Codex-Dokumentation zu lokalen Plugin-Verzeichnissen ein. Dieses
 Manifest ist nach dem beobachteten `superpowers`-Muster gebaut, aber
 nicht gegen ein echtes Codex-Setup getestet — bei Problemen zuerst dort
 nachsehen.
-
-**OpenCode:** OpenCode lädt Skills je nach Version entweder per
-Flat-Folder-Konvention (dann reicht derselbe Junction/Symlink wie oben)
-oder über einen JS-Plugin-Loader (siehe `superpowers`' `.opencode/`
-als Referenz, falls das bei dir nötig ist). Das ist hier bewusst nicht
-vorverkabelt, um nichts Ungetestetes zu behaupten — bei Bedarf gegen die
-OpenCode-Doku prüfen und `.opencode/plugins/agile-pm.js` nach dem
-`superpowers`-Muster ergänzen.
 
 ### 3. Pro Projekt
 
