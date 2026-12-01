@@ -1,0 +1,11 @@
+{
+  "name": "agile-pm",
+  "version": "0.1.0",
+  "description": "XP-angelehntes Backlog-Management (Spikes, Chores, User Stories, Engineering Tasks) als duenner Wrapper ueber brainstorming/writing-plans/grilling.",
+  "type": "module",
+  "main": ".opencode/plugins/agile-pm.js",
+  "keywords": ["pi-package", "skills", "backlog", "agile", "xp"],
+  "pi": {
+    "skills": ["./skills"]
+  }
+}
