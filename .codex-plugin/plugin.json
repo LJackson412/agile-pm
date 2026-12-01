@@ -1,0 +1,6 @@
+{
+  "name": "agile-pm",
+  "version": "0.1.0",
+  "description": "XP-angelehntes Backlog-Management (Spikes, Chores, User Stories, Engineering Tasks) als dünner Wrapper über brainstorming/writing-plans/grilling.",
+  "skills": "./skills/"
+}
