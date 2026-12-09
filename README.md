@@ -100,9 +100,11 @@ nachsehen.
 
 ### 3. Pro Projekt
 
-Nichts zu installieren. `docs/backlog/ideas/` und `docs/backlog/items/`
-entstehen automatisch beim ersten Capture in diesem Projekt und werden
-normal mit dem Projekt-Repo versioniert.
+Nichts zu installieren. `docs/backlog/` entsteht beim ersten Capture
+und wird mit dem Projekt-Repo versioniert. Alternativ verwaltet der Skill
+Items in einem externen Tracker (z. B. Jira oder Notion per MCP-Server).
+Wo Items landen, legst du in den Projekt-Anweisungen fest (z. B.
+`AGENTS.md`), sonst fragt der Agent. Beispiele: `docs/examples/backlog/`.
 
 ## Lizenz
 

@@ -1,181 +1,121 @@
 ---
 name: agile-pm
-description: "Verwaltet ein XP-angelehntes Backlog aus User Stories, Spikes, Chores und Engineering Tasks unter docs/backlog/. Use when the user wants to capture, refine, or clean up backlog items ('PBI anlegen', 'Backlog-Item', 'Spike', 'Chore', 'User Story', 'Engineering Task', 'Idee festhalten', 'Backlog aufraeumen') - or wenn wahrend einer sonst unabhangigen Session erkennbare Folgearbeit auftaucht, die als Idee oder PBI festgehalten werden konnte."
+description: "Use when the user wants to capture, refine, track, or clean up backlog items such as user stories, spikes, chores, engineering tasks, or ideas ('add a PBI', 'note this idea', 'Idee festhalten', 'Spike anlegen', 'set to done', 'Backlog aufräumen'), or when follow-up work surfaces during an unrelated session that could be recorded as a backlog item. Works with a local backlog or an external tracker such as Jira or Notion."
 ---
 
 # Agile PM
 
-Dünner Struktur-Wrapper über bereits etablierte Skills. agile-pm selbst
-führt keine Interviews, keine Designs und keine Pläne aus — das machen
-`brainstorming`, `writing-plans`, `domain-modeling`, `grilling` /
-`grill-me` / `grill-with-docs` und `test-driven-development`. agile-pm
-verwaltet nur die Backlog-Artefakte (Ideen, PBIs) und sagt, wann welcher
-dieser Skills als Nächstes dran ist.
+Manages backlog items. It does not design, plan, or implement. It records
+items and names the skill that comes next.
 
-## Grundregel: Vorschlagen vor Schreiben, nie automatisch
+## Core Rule: Propose, Then Write
 
-agile-pm schreibt nie eine Datei, löscht nie eine Datei, committet nie
-und ruft nie einen anderen Skill automatisch auf. Jede Aktion läuft so:
+Never create, change, or delete an item, and never invoke another skill,
+without the user's go:
 
-1. **Vorschlagen** — kurz beschreiben, was angelegt / geändert / gelöscht
-   werden würde (inkl. Entwurf bei neuen Dateien).
-2. **Bestätigen lassen** — auf ein Go warten.
-3. **Ausführen** — erst dann schreiben/löschen.
+1. Propose the action and the backlog target. Include a draft for new items.
+2. Wait for confirmation, per item or as a batch.
+3. Execute.
 
-Das gilt unabhängig davon, ob die Anfrage explizit kam oder agile-pm
-selbst proaktiv auf Folgearbeit hingewiesen hat (siehe Modus-Erkennung).
+## Backlog Target
 
-## Referenzierte Skills
+Where items live is the user's choice. Follow the project's instructions or
+the user's request. Otherwise, propose the local backlog and let the user
+confirm or name another target.
 
-| Skill | Wofür | Wenn nicht installiert |
+- **Local:** `docs/backlog/BL-NNNN-<slug>.md`. `NNNN` is the highest
+  existing number + 1. The slug is lowercase and hyphenated.
+- **External tracker** (Jira, Notion, ...): use the available tool, e.g. an
+  MCP server. Read the tracker's fields first. The tracker's key is the `id`.
+  Map type and status to the closest equivalents. Put everything without a
+  matching field (including the exact status) into the description.
+- Link items, designs, and plans across targets with `ref`.
+
+Item format: `reference/templates.md`.
+
+## Types
+
+| Type | Use when | Default next-step |
 |---|---|---|
-| `brainstorming` | Design-Doc für Items mit `next-step: design` | Hinweis geben, Design-Schritt kann nicht automatisch vorbereitet werden |
-| `writing-plans` | Plan für Items mit `next-step: plan` | Hinweis geben |
-| `domain-modeling` | Falls ein Item Domänen-/Glossar-Fragen aufwirft | Hinweis geben, optional |
-| `executing-plans` / `subagent-driven-development` | Umsetzung eines Plans | Hinweis geben |
-| `test-driven-development` | Direkte Umsetzung bei `next-step: direct` | Hinweis geben |
-| `grilling`, `grill-me`, `grill-with-docs` | Refinement-Interview im Modus Refine | Hinweis geben, dann einfache Rückfragen statt des Interviews stellen |
+| `story` | user or stakeholder value as a deliverable increment | `design` |
+| `spike` | uncertainty must be reduced: test an assumption, answer a question | `direct` |
+| `chore` | necessary internal or technical work without direct user value | `plan` |
+| `task` | a known, implementation-level step, often split from a story or plan | `plan` |
 
-Vor jeder Übergabe an einen dieser Skills: versuchen, ihn zu laden/aufzurufen
-(z. B. per `load_resource`/Skill-Tool, je nach Harness). Schlägt das fehl,
-den Skill beim Namen nennen, kurz sagen wofür er gebraucht würde, und
-anbieten, reduziert ohne ihn weiterzumachen.
+Bugs are tasks with a `[Bug]` title prefix. Large initiatives become a
+design, not an item type.
 
-## Modus-Erkennung
+## Statuses
 
-Drei Modi. Explizite Trigger wählen den Modus direkt. Ambiente Erkennung
-(Folgearbeit taucht in einer sonst unabhängigen Session auf) löst immer
-nur den Capture-Vorschlag aus — nie Refine oder Cleanup.
-
-| Modus | Explizite Trigger (Beispiele) | Ambient? |
+| Status | Meaning | Set in |
 |---|---|---|
-| **Capture** | "halt das als Idee/PBI fest", "lege einen Spike/Chore/eine Story/einen Task an" | Ja — schlägt proaktiv vor, wenn Folgearbeit erkennbar wird |
-| **Refine** | "mach `<id>` sprint-ready", "refine dieses Item" | Nein |
-| **Cleanup** | "räum den Backlog auf", "lösch alte/erledigte PBIs" | Nein |
+| `draft` | captured, incomplete | Capture |
+| `planned` | type-specific part complete, `next-step` set | Refine |
+| `in-progress` | work has started | Track |
+| `waiting` | blocked, reason in Notes | Track |
+| `done` | implemented and merged | Track |
+| `archived` | dropped without implementation, reason in Notes | Track |
 
-Bei Unklarheit nachfragen, welcher Modus gemeint ist.
+## Modes
 
-## Modus: Capture
+An explicit request selects the mode. Follow-up work that surfaces during
+other work only triggers Capture proposals. If the mode is unclear, ask.
 
-Ziel ist immer entweder eine **Idee** oder ein vollständiges **PBI** —
-nie ein Zwischending. Welches Ziel passt, entscheidet sich an der
-Informationsdichte der Quelle (Konversation, Dokument, Session-Kontext):
+### Capture
 
-- **Idee** (`docs/backlog/ideas/<slug>.md`): reicht die Information nur
-  für einen Titel + Rohtext/Quelle, ohne dass Typ, Kernsatz oder
-  Akzeptanzkriterien schon feststehen. Keine Statusfelder.
-- **PBI** (`docs/backlog/items/<typ>-<NNNN>-<slug>.md`): die Quelle
-  liefert bereits genug für das Minimal-Template (siehe
-  `reference/templates.md`) — dann **direkt** als PBI anlegen, der Umweg
-  über eine Idee ist nicht nötig. Status ist in diesem Fall immer
-  `not-sprint-ready`, unabhängig davon wie detailliert die Quelle war.
+- Create one `draft` per explicit request.
+- During other work, capture only work outside the current task's scope.
+  Fix in-scope defects directly. Collect candidates and propose them at the
+  end of the current step.
+- Check for an existing item covering the same work. If one exists, propose
+  updating it instead.
+- Fill in what the source provides. Don't invent missing parts. A title
+  plus raw text in Notes is enough.
+- State the proposed target with a short reason.
 
-Eine bereits bestehende Idee kann später zu einem PBI **promotet**
-werden (Datei wird nach `docs/backlog/items/` verschoben und umbenannt,
-Inhalt ins Template überführt — kein Löschen+Neuanlegen, damit Git das
-als Rename zeigt). Das ist ein zusätzlicher Weg zu einem PBI, nicht der
-einzige.
+### Refine
 
-**Dateinamen/IDs:** `<typ>-<NNNN>-<slug>.md` mit `typ` ∈
-`story|spike|chore|task`, `NNNN` als pro-Typ fortlaufender Zähler
-(höchste vorhandene Nummer dieses Typs + 1; Ordner dafür listen). Ideen
-heißen einfach `<slug>.md`; bei Slug-Kollision `-2`, `-3`, … anhängen.
+Turns a `draft` into `planned` ("refine", "make it ready", "sprint-ready"):
 
-**Pro explizitem Aufruf entsteht genau ein Artefakt.** Löst Capture
-ambient aus (Folgearbeit während einer anderen Aufgabe erkannt), dürfen
-mehrere Kandidaten gleichzeitig vorgeschlagen werden (z. B. drei
-Folge-Ideen) — geschrieben wird trotzdem nur, was einzeln oder im Batch
-bestätigt wurde. Es gibt dafür keinen eigenen Tabellen-/Batch-Modus;
-es ist einfach dieselbe Capture-Logik, die mehrfach feuert.
+1. Interview the user with `grilling`, or `grill-with-docs` when domain
+   terms matter, or `grill-me` for a plain interview.
+2. Write the results into the same item.
+3. Set `status: planned` once the type-specific part is complete. Set
+   `next-step` (default per type, the user may override).
+4. Name the next skill without invoking it: `design` → `brainstorming`,
+   `plan` → `writing-plans`, `direct` → continue in the session
+   (`test-driven-development` if code is written).
 
-Nutze für Typwahl, Kernsatz-Konvention und Minimalanforderungen
-`reference/decision-matrix.md`.
+Several items may share one design or plan. Give them the same `next-step`
+and add the document path to `ref`.
 
-## Modus: Refine
+### Track
 
-Macht aus einem `not-sprint-ready`-Item (Idee oder PBI) ein `ready`-PBI:
+Propose a status change when the work shows it:
 
-1. Lade `grilling` direkt, oder `grill-with-docs` wenn zusätzlich
-   Domänenfragen/Glossar relevant sind, oder `grill-me` für ein reines
-   Interview. Fehlen alle drei: einfache, direkte Rückfragen stellen
-   (Lücken aus `reference/decision-matrix.md` als Leitfaden) und das als
-   reduzierten Ersatz klar benennen.
-2. Ergebnis fließt **in dieselbe Datei** (gleiche ID/Dateiname) — kein
-   Versionieren, kein Duplikat.
-3. Am Ende: `status: ready` setzen und `next-step` bestimmen
-   (`design|plan|direct`, siehe unten). Nur dieser Schritt darf den
-   Status auf `ready` heben — Capture tut das nie.
+- work on the item starts → `in-progress`
+- blocked → `waiting`, reason in Notes; unblocked → previous status
+- merged → `done`
+- dropped → `archived`
 
-**`next-step` ist ein Default pro Typ, kein Zwang:**
+### Cleanup
 
-| Typ | Default `next-step` |
-|---|---|
-| Story | `design` |
-| Spike | `direct` |
-| Chore | `plan` |
-| Engineering Task | `plan` |
+Only on explicit request:
 
-Mehrere Items — auch unterschiedlichen Typs — können bewusst in **ein
-gemeinsames** Design bzw. einen gemeinsamen Plan fließen (z. B. ein
-Chore, der zusammen mit 1-n Stories entwickelt wird); in dem Fall
-bekommen alle beteiligten Items denselben `next-step` und einen
-Freitext-Verweis im `Notizen`-Block (z. B. `Design: docs/superpowers/
-specs/2026-...-design.md (gemeinsam mit story-0002, chore-0005)`).
-Dafür gibt es kein eigenes Strukturfeld — reiner Freitext.
+1. List `done` and `archived` items, plus items that look implemented or
+   obsolete (commits mentioning the ID, code matching the item). Give a
+   reason for each.
+2. Report references in other items that would point to deleted items.
+3. Delete after confirmation. Locally, git keeps the history. In an external
+   tracker, close or archive instead of deleting.
 
-## Nächster Schritt — nur Empfehlung, kein Auto-Invoke
+## Versioning
 
-Sobald ein Item `ready` ist, einmal klar benennen, welcher Skill als
-Nächstes dran wäre:
+Commit local backlog changes following the project's commit and branch
+conventions. If there are none, propose a commit message and leave the
+commit to the user.
 
-- `design` → `brainstorming`
-- `plan` → `writing-plans`
-- `direct` → kein Skill-Handoff; einfach in der laufenden Arbeit
-  weitermachen (ggf. mit `test-driven-development`, wenn dabei Code
-  entsteht)
+## Missing Skills
 
-agile-pm ruft diesen Skill **nie selbst auf** — das entscheidet immer
-der Mensch. Ist der empfohlene Skill nicht installiert, das beim Nennen
-dazusagen.
-
-## Modus: Cleanup
-
-Läuft ausschließlich auf explizite Anfrage, nie als Hintergrund-Scan:
-
-1. Items/Ideen durchsehen, die als "wahrscheinlich erledigt" oder
-   "obsolet" gelten könnten. Es gibt kein Status-Feld dafür — die
-   Einschätzung ist immer eine Heuristik: Git-Historie prüfen (gibt es
-   Commits, die auf die ID verweisen und abgeschlossen wirken?),
-   vorhandenen Code/Feature gegen das Item abgleichen, oder einfach den
-   Hinweis des Nutzers übernehmen.
-2. Kandidaten mit kurzer Begründung auflisten.
-3. Erst nach expliziter Bestätigung (pro Item oder als Batch) löschen.
-4. Für den Löschcommit (falls committet wird) die Konvention aus
-   `reference/commit-conventions.md` nennen — agile-pm committet nicht
-   selbst.
-
-## Ordnerstruktur
-
-```
-docs/backlog/ideas/<slug>.md
-docs/backlog/items/<typ>-<NNNN>-<slug>.md
-```
-
-Liegt als Geschwister von `docs/adr/`, bewusst außerhalb von
-`docs/superpowers/`. Designs (`docs/superpowers/specs/...`) und Pläne
-(`docs/superpowers/plans/...`) bleiben vollständig im Besitz von
-`brainstorming`/`writing-plans` — agile-pm legt dort nichts an und
-verwaltet nichts dort, verweist nur per Freitext darauf.
-
-## Git-Konventionen
-
-agile-pm committet nie automatisch. Format für wenn committet wird:
-siehe `reference/commit-conventions.md`.
-
-## Supporting Files
-
-- `reference/decision-matrix.md` — Typwahl, Kernsatz-Konvention,
-  Minimalanforderungen pro Typ.
-- `reference/templates.md` — Idee- und PBI-Template mit Beispielen,
-  ID-Schema.
-- `reference/commit-conventions.md` — Commit-Message-Format je Aktion.
+If a referenced skill is not available, name it, say what it would do, and
+offer to continue without it (e.g. direct questions instead of an interview).
