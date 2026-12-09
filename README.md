@@ -1,111 +1,94 @@
 # agile-pm
 
-Ein schlanker Skill fürs Backlog-Management, angelehnt an Extreme
-Programming: User Stories, Spikes, Chores und Engineering Tasks als
-leichte Markdown-Dateien unter `docs/backlog/` im jeweiligen Projekt.
+An agent skill for lightweight, XP-style backlog management: user stories,
+spikes, chores, and engineering tasks. Items live as Markdown files in
+`docs/backlog/` or in an external tracker such as Jira or Notion.
 
-agile-pm ist ein **dünner Struktur-Wrapper**. Es schreibt selbst keine
-Designs oder Pläne — das machen die Skills, auf die es verweist:
+- **Modes:** Capture, Refine, Track, Cleanup
+- **Statuses:** `draft`, `planned`, `in-progress`, `waiting`, `done`, `archived`
+- **Thin wrapper:** design, planning, and interviews are handled by
+  [external skills](#external-skills-optional).
 
-- [`brainstorming`](https://github.com/obra/superpowers) — Design-Dokumente
-- [`writing-plans`](https://github.com/obra/superpowers) — Implementierungspläne
-- [`domain-modeling`](https://github.com/obra/superpowers) — Glossar/ADRs
-- [`executing-plans` / `subagent-driven-development`](https://github.com/obra/superpowers) — Umsetzung
-- [`test-driven-development`](https://github.com/obra/superpowers) — direkte Umsetzung ohne Plan
-- [`grilling` / `grill-me` / `grill-with-docs`](https://github.com/obra/superpowers) — Refinement-Interviews
+Details: [`skills/agile-pm/SKILL.md`](skills/agile-pm/SKILL.md),
+templates: [`skills/agile-pm/reference/templates.md`](skills/agile-pm/reference/templates.md),
+examples: [`docs/examples/backlog/`](docs/examples/backlog/).
 
-Keiner dieser Skills ist eine Voraussetzung. agile-pm funktioniert auch
-ohne sie, weist aber darauf hin, wenn einer für den nächsten Schritt
-fehlt.
+## Install
 
-Details zu Modi, Templates und Konventionen: siehe
-[`skills/agile-pm/SKILL.md`](skills/agile-pm/SKILL.md) und die Dateien
-unter `skills/agile-pm/reference/`.
-
-## Installation
-
-Dieses Repo wird **einmal global geklont** (oder liegt, wie bei dieser
-Installation, direkt an seinem Arbeitsort, z. B. `C:\dev\agile-pm`) und
-dann pro Ziel-Harness eingebunden. Es gibt keine Projekt-lokale Kopie
-des Skills; nur die Backlog-Dateien (`docs/backlog/`) leben im
-jeweiligen Projekt-Repo.
-
-### 1. Einmal klonen (falls noch nicht vorhanden)
+Clone once, then run `install.ps1`. It copies the skill into the skill
+folders of the selected agents.
 
 ```powershell
-git clone https://github.com/LJackson412/agile-pm.git $env:USERPROFILE\.agents\plugin\agile-pm
+git clone https://github.com/LJackson412/agile-pm.git
+cd agile-pm
 ```
 
-```bash
-git clone https://github.com/LJackson412/agile-pm.git ~/.agents/plugin/agile-pm
-```
-
-Ersetze den Zielpfad unten entsprechend, falls du woanders geklont hast.
-
-### 2. Pro Harness verlinken/registrieren
-
-**Kiro** (Junction auf `skills/agile-pm`, verifiziert auf diesem Rechner):
+### Global (for you)
 
 ```powershell
-New-Item -ItemType Junction `
-  -Path "$env:USERPROFILE\.kiro\skills\agile-pm" `
-  -Target "<repo>\skills\agile-pm"
+./install.ps1 -Scope Global
 ```
 
-```bash
-ln -s <repo>/skills/agile-pm ~/.kiro/skills/agile-pm
-```
-
-**Claude Code** (nutzt denselben Cross-Runtime-Alias wie andere Skills):
+### Project (for your team)
 
 ```powershell
-New-Item -ItemType Junction `
-  -Path "$env:USERPROFILE\.agents\skills\agile-pm" `
-  -Target "<repo>\skills\agile-pm"
+./install.ps1 -Scope Project -Path C:\dev\my-project
 ```
 
-```bash
-ln -s <repo>/skills/agile-pm ~/.agents/skills/agile-pm
+Commit the created skill folders in the project. Your team gets the skill
+with the repository and installs nothing.
+
+### Options
+
+```powershell
+./install.ps1 -Scope Project -Path . -Agents claude,kiro   # selected agents only
+./install.ps1 -Scope Global -Update                        # git pull, then reinstall
+./install.ps1 -Scope Global -Uninstall
 ```
 
-**OpenCode** (verifiziert auf diesem Rechner, lokale V2-Directory-Form):
-Dieses Repo hat ein `index.js` + `package.json` +
-`.opencode/plugins/agile-pm.js`, nach dem Muster von `superpowers`
-gebaut, aber ohne dessen Bootstrap-/Tool-Mapping-Logik (die braucht nur
-superpowers' Onboarding, nicht ein einzelner Skill). In
-`opencode.jsonc` (global z. B. `~/.config/opencode/opencode.jsonc`) den
-Repo-Pfad in `plugins` eintragen, neben eventuell bereits vorhandenen
-Plugins:
+Default: all agents. Reinstalling replaces existing copies and old links.
 
-```jsonc
-{
-  "plugins": [
-    "C:/Users/<du>/.agents/plugin/superpowers",
-    "<repo-pfad, z. B. C:/dev/agile-pm>"
-  ]
-}
+### Skill Folders
+
+| Agent | Global | Project |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Kiro | `~/.kiro/skills/` | `.kiro/skills/` |
+| Codex, Gemini CLI, OpenCode | `~/.agents/skills/` | `.agents/skills/` |
+
+## Project Setup
+
+Optional. Tell the agent where backlog items go, e.g. in the project's
+`AGENTS.md`:
+
+```markdown
+## Backlog
+- Target: local (docs/backlog/) | Jira project X | Notion database Y
 ```
 
-OpenCode danach neu starten; Prüfen mit "use skill tool to list skills".
-Bei V1 greift stattdessen der `config`-Hook im selben Plugin — kein
-zusätzlicher Schritt nötig.
+Without this, the agent proposes the local backlog and asks.
 
-**Codex:** Dieses Repo liegt bei `.codex-plugin/plugin.json` ein
-minimales Plugin-Manifest (`"skills": "./skills/"`) nach dem Muster, das
-`superpowers` für Codex verwendet. Binde den Repo-Pfad gemäß der
-Codex-Dokumentation zu lokalen Plugin-Verzeichnissen ein. Dieses
-Manifest ist nach dem beobachteten `superpowers`-Muster gebaut, aber
-nicht gegen ein echtes Codex-Setup getestet — bei Problemen zuerst dort
-nachsehen.
+## External Skills (optional)
 
-### 3. Pro Projekt
+agile-pm names these skills as next steps. They are separate projects with
+their own installation instructions. agile-pm works without them.
 
-Nichts zu installieren. `docs/backlog/` entsteht beim ersten Capture
-und wird mit dem Projekt-Repo versioniert. Alternativ verwaltet der Skill
-Items in einem externen Tracker (z. B. Jira oder Notion per MCP-Server).
-Wo Items landen, legst du in den Projekt-Anweisungen fest (z. B.
-`AGENTS.md`), sonst fragt der Agent. Beispiele: `docs/examples/backlog/`.
+### [superpowers](https://github.com/obra/superpowers)
 
-## Lizenz
+- `brainstorming`: design documents
+- `writing-plans`: implementation plans
+- `executing-plans`, `subagent-driven-development`: plan execution
+- `test-driven-development`: direct implementation
 
-Noch nicht festgelegt.
+Installation: see the [superpowers README](https://github.com/obra/superpowers).
+
+### [mattpocock/skills](https://github.com/mattpocock/skills)
+
+- `grilling`, `grill-me`, `grill-with-docs`: refinement interviews
+- `domain-modeling`: glossary and ADRs
+
+Installation: see the [mattpocock/skills README](https://github.com/mattpocock/skills).
+
+## License
+
+Not yet defined.
