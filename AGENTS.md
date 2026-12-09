@@ -9,6 +9,7 @@ Ja# Project
 - Purpose: <1–2 sentences>
 - Tech stack: <languages, frameworks, versions>
 - Main branches: <e.g. master, dev, abn>
+- Backlog target: <e.g. local (docs/backlog/), Jira project X, Notion database Y>; which items go where
 - Commands: build `<...>`, test `<...>`, lint `<...>`, run `<...>`
 - Structure: <key folders and what they contain>
 - No-gos: <things you must never do in this project>
